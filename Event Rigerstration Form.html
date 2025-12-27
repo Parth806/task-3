@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event Registration Form</title>
+
+  <style>
+    :root{
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --accent: #2563eb; 
+      --accent-600: #1e40af;
+      --muted: #6b7280;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 10px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    *{ box-sizing:border-box; }
+
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      background:linear-gradient(180deg, var(--bg), #eef2ff 60%);
+      padding:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .card{
+      width:100%;
+      max-width:980px;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:0 6px 30px rgba(17,24,39,0.08);
+      padding:28px;
+      display:grid;
+      grid-template-columns: 1fr 420px; 
+      gap:24px;
+    }
+
+    @media (max-width:880px){
+      .card{grid-template-columns:1fr; padding:20px}
+    }
+
+    header h1{
+      margin:0;
+      font-size:1.25rem;
+    }
+
+    header p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:0.95rem;
+    }
+
+    form{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:14px 18px;
+      align-items:start;
+      margin-top:18px;
+    }
+
+    @media (max-width:640px){
+      form{grid-template-columns:1fr}
+    }
+
+    .fullwidth{grid-column:1 / -1}
+
+    .field{
+      position:relative;
+    }
+
+    label{
+      display:block;
+      font-size:0.9rem;
+      margin-bottom:6px;
+      color:#111827;
+      position:relative;
+      padding-right:6px;
+    }
+
+    label.required::after{
+      content:"*";
+      color:var(--danger);
+      margin-left:6px;
+      font-weight:600;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea,
+    input[type="number"]{
+      width:100%;
+      padding:12px 14px;
+      border-radius:8px;
+      border:1px solid #e6e9ef;
+      background:linear-gradient(#fff,#fbfdff);
+      font-size:0.95rem;
+      outline:none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+    }
+
+    ::placeholder{
+      color:#9ca3af;
+      font-weight:500;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.10);
+      transform: translateY(-1px);
+    }
+
+    .field:focus-within > label{
+      color: var(--accent-600);
+    }
+
+    input:hover,
+    select:hover,
+    textarea:hover{
+      border-color:#cbd5e1;
+    }
+
+    .hint{
+      font-size:0.82rem;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .checkbox-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-top:4px;
+    }
+
+    input[type="checkbox"].visually-hidden{
+      position:absolute;
+      opacity:0;
+      pointer-events:none;
+      height:0;
+      width:0;
+    }
+
+    .checklabel{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid #e6e9ef;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      user-select:none;
+      font-size:0.92rem;
+      background:#fff;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, transform 0.08s ease;
+    }
+
+    .checklabel::before{
+      content:"";
+      display:inline-block;
+      width:18px;
+      height:18px;
+      border-radius:4px;
+      border:1px solid #cbd5e1;
+      background:linear-gradient(#fff,#f8fafc);
+      box-sizing:border-box;
+    }
+
+    input[type="checkbox"]:checked + .checklabel{
+      border-color: var(--accent);
+      color:var(--accent-600);
+      background:linear-gradient(#f8fbff,#ffffff);
+      box-shadow:0 4px 10px rgba(37,99,235,0.12);
+      transform: translateY(-1px);
+    }
+
+    input[type="checkbox"]:checked + .checklabel::before{
+      background:linear-gradient(#2563eb,#1e40af);
+      border-color:transparent;
+      box-shadow: inset 0 -1px 0 rgba(0,0,0,0.12);
+    }
+
+    .toggle{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .toggle input{ display:none; }
+
+    .toggle .knob{
+      width:40px;
+      height:22px;
+      border-radius:999px;
+      background:#e6e9ef;
+      position:relative;
+      padding:3px;
+      box-sizing:content-box;
+      transition:background 0.15s ease;
+      cursor:pointer;
+    }
+
+    .toggle .knob::after{
+      content:"";
+      position:absolute;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      left:3px;
+      top:3px;
+      background:white;
+      box-shadow:0 2px 6px rgba(2,6,23,0.08);
+      transition: left 0.15s ease;
+    }
+
+    input[type="checkbox"].subscribe:checked + .knob{
+      background:linear-gradient(90deg,var(--accent),var(--accent-600));
+    }
+
+    input[type="checkbox"].subscribe:checked + .knob::after{
+      left:21px;
+    }
+
+    select{
+      appearance:none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 12px) calc(1em + 2px),
+        calc(100% - 7px) calc(1em + 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right:36px;
+    }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    button{
+      padding:12px 16px;
+      border-radius:8px;
+      border:1px solid transparent;
+      cursor:pointer;
+      font-weight:600;
+      font-size:0.95rem;
+      transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease, filter 0.12s ease;
+    }
+
+    button.primary{
+      background:linear-gradient(180deg,var(--accent),var(--accent-600));
+      color:#fff;
+      box-shadow: 0 6px 18px rgba(37,99,235,0.16);
+    }
+
+    button.primary:hover{
+      filter:brightness(0.97);
+      transform: translateY(-1px);
+    }
+
+    button.ghost{
+      background:transparent;
+      border-color:#e6e9ef;
+    }
+
+    button.ghost:hover{
+      background:#f8fafc;
+    }
+
+    button[disabled]{
+      opacity:0.6;
+      cursor:not-allowed;
+    }
+
+    .side{
+      padding:14px 18px;
+      border-radius:8px;
+      background:linear-gradient(#fbfdff,#ffffff);
+      border:1px solid #eef2ff;
+      height:100%;
+      align-self:start;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      justify-content:flex-start;
+    }
+
+    .meta{
+      font-size:0.92rem;
+      color:var(--muted);
+    }
+
+    .pill{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#f1f5f9;
+      font-size:0.82rem;
+    }
+
+    input:invalid{
+      border-color:var(--danger);
+    }
+
+    input:invalid:focus{
+      box-shadow: 0 0 0 4px rgba(220,38,38,0.08);
+    }
+
+    .error{
+      color:var(--danger);
+      font-size:0.83rem;
+      margin-top:6px;
+    }
+
+    :focus{
+      outline-offset:2px;
+    }
+
+    .form-footer{
+      grid-column: 1 / -1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-top:6px;
+      padding-top:10px;
+      border-top:1px solid #e5e7eb;
+    }
+
+    .muted{
+      color:var(--muted);
+      font-size:0.84rem;
+    }
+
+    @media (max-width:640px){
+      body{ padding:16px; }
+      .form-footer{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .actions{
+        width:100%;
+        justify-content:flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <div>
+      <header>
+        <h1>Event Registration Form</h1>
+        <p>Register for our upcoming community events. Fields marked <span style="color:#dc2626">*</span> are required.</p>
+      </header>
+
+      <form id="regForm" novalidate>
+        <div class="field">
+          <label class="required" for="fullname">Full name</label>
+          <input id="fullname" name="fullname" type="text" placeholder="Jane Doe" required />
+        </div>
+
+        <div class="field">
+          <label class="required" for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone (optional)</label>
+          <input id="phone" name="phone" type="tel" placeholder="+91 8888888888" />
+        </div>
+
+        <div class="field">
+          <label for="attendees">Number of attendees</label>
+          <input id="attendees" name="attendees" type="number" min="1" max="1000" value="1" />
+          <div class="hint">For group registrations — maximum 1000.</div>
+        </div>
+
+        <div class="field fullwidth">
+          <label class="required" for="eventType">Event type</label>
+          <select id="eventType" name="eventType" required>
+            <option value="">Select an event</option>
+            <option>Community Potluck</option>
+            <option>Gardening Workshop</option>
+            <option>Kids Story Hour</option>
+            <option>Birthday Party</option>
+          </select>
+        </div>
+
+        <div class="field fullwidth">
+          <label>Preferences</label>
+          <div class="checkbox-row">
+            <input class="visually-hidden" type="checkbox" id="pref-volunteer" name="pref" value="volunteer" />
+            <label class="checklabel" for="pref-volunteer">Volunteer to help</label>
+
+            <input class="visually-hidden" type="checkbox" id="pref-photo" name="pref" value="photo" />
+            <label class="checklabel" for="pref-photo">Photography</label>
+
+            <input class="visually-hidden" type="checkbox" id="pref-materials" name="pref" value="materials" />
+            <label class="checklabel" for="pref-materials">Bring materials</label>
+          </div>
+          <div class="hint">Choose any that apply.</div>
+        </div>
+
+        <div class="field">
+          <label for="contact">Preferred contact method</label>
+          <select id="contact" name="contact">
+            <option>Email</option>
+            <option>Phone</option>
+            <option>SMS</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="muted">Subscribe to newsletter</label>
+          <div class="toggle">
+            <input id="subscribeBox" class="subscribe" type="checkbox" />
+            <label for="subscribeBox" class="knob"></label>
+            <span class="muted">Receive updates</span>
+          </div>
+        </div>
+
+        <div class="field fullwidth">
+          <label for="comments">Comments or questions</label>
+          <textarea id="comments" name="comments" rows="4" placeholder="Let us know anything we should be aware of..."></textarea>
+        </div>
+
+        <div class="form-footer">
+          <div class="muted">By submitting you agree to our community guidelines.</div>
+          <div class="actions">
+            <button type="reset" class="ghost">Reset</button>
+            <button type="submit" class="primary">Register</button>
+          </div>
+        </div>
+      </form>
+
+      <script>
+        (function(){
+          const form = document.getElementById('regForm');
+          form.addEventListener('submit', function(ev){
+            ev.preventDefault();
+            const invalid = form.querySelector(':invalid');
+            if(invalid){
+              invalid.focus();
+              return;
+            }
+            const fd = new FormData(form);
+            const obj = Object.fromEntries(fd.entries());
+            console.log(obj);
+            alert('Thanks for registering — we received your details.');
+            form.reset();
+          });
+        })();
+      </script>
+    </div>
+
+    <aside class="side" aria-label="Event details and help">
+      <div>
+        <div style="display:flex;gap:10px;align-items:center;justify-content:space-between">
+          <div>
+            <strong>Next Event</strong>
+            <div class="meta">Saturday, Dec 6 — 10:00 AM • Community Hall</div>
+          </div>
+          <div class="pill">Free</div>
+        </div>
+      </div>
+
+      <div>
+        <strong>Need help?</strong>
+        <div class="meta">
+          Call <a href="tel:+917566847584">+91 8888888888</a> or email
+          <a href="mailto:events@example.org">events@example.org</a>
+        </div>
+      </div>
+
+      <div>
+        <strong>What's included</strong>
+        <ul class="meta">
+          <li>Access to workshops and talks</li>
+          <li>Light refreshments</li>
+          <li>Materials provided for some events</li>
+        </ul>
+      </div>
+
+      <div style="margin-top:auto;font-size:0.82rem;color:var(--muted)">
+        Powered by the Community Center • Designed for clarity
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
